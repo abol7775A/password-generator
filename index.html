@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Generator</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #101827;
+  font-family: Arial, sans-serif;
+  color: white;
+}
+
+.container {
+  width: min(90%, 420px);
+  padding: 30px;
+  background: #1e293b;
+  border-radius: 18px;
+  box-shadow: 0 15px 40px #0005;
+}
+
+h1 {
+  text-align: center;
+}
+
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border: 0;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+input {
+  background: #334155;
+  color: white;
+}
+
+button {
+  background: #38bdf8;
+  color: #082f49;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #7dd3fc;
+}
+
+#result {
+  text-align: center;
+  word-break: break-all;
+}
+
+#message {
+  text-align: center;
+  color: #4ade80;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔐 Password Generator</h1>
+
+<p>Choose password length:</p>
+
+<input
+  id="length"
+  type="number"
+  min="8"
+  max="64"
+  value="16"
+>
+
+<button onclick="generate()">
+  Generate Password
+</button>
+
+<input
+  id="result"
+  readonly
+  placeholder="Your password"
+>
+
+<button onclick="copyPassword()">
+  Copy Password
+</button>
+
+<p id="message"></p>
+
+</div>
+
+<script>
+function generate() {
+
+  const chars =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+
+  const input = document.getElementById("length");
+
+  const length = Math.max(
+    8,
+    Math.min(64, Number(input.value) || 16)
+  );
+
+  const random = new Uint32Array(length);
+
+  crypto.getRandomValues(random);
+
+  let password = "";
+
+  for (let n of random) {
+    password += chars[n % chars.length];
+  }
+
+  document.getElementById("result").value = password;
+
+  document.getElementById("message").textContent =
+  "Password generated successfully!";
+}
+
+async function copyPassword() {
+
+  const value = document.getElementById("result").value;
+
+  if (!value) {
+    document.getElementById("message").textContent =
+    "Generate a password first!";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(value);
+
+    document.getElementById("message").textContent =
+    "Password copied!";
+  } catch {
+    document.getElementById("message").textContent =
+    "Copy is unavailable in this browser.";
+  }
+}
+</script>
+
+</body>
+</html>
